@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - FurgoniPro{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900">Ciao, {{ user.full_name.split()[0] }}! 👋</h1>
+    <p class="text-gray-600 mt-1">Panoramica della flotta aziendale</p>
+</div>
+
+<!-- Stats cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">Furgoni totali</p>
+                <p class="text-3xl font-bold text-gray-900 mt-1">{{ total_vans }}</p>
+            </div>
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <i class="fas fa-truck text-blue-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">Disponibili</p>
+                <p class="text-3xl font-bold text-green-600 mt-1">{{ vans_by_status.get('disponibile', 0) }}</p>
+            </div>
+            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <i class="fas fa-check-circle text-green-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">In uso</p>
+                <p class="text-3xl font-bold text-blue-600 mt-1">{{ vans_by_status.get('in_uso', 0) }}</p>
+            </div>
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <i class="fas fa-road text-blue-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border p-5">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500">Assegnazioni attive</p>
+                <p class="text-3xl font-bold text-purple-600 mt-1">{{ active_assignments }}</p>
+            </div>
+            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                <i class="fas fa-calendar-alt text-purple-600 text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Le mie assegnazioni -->
+    <div class="lg:col-span-1">
+        <div class="bg-white rounded-xl shadow-sm border">
+            <div class="px-5 py-4 border-b flex items-center justify-between">
+                <h2 class="font-semibold text-gray-900"><i class="fas fa-user-clock text-brand-600 mr-2"></i>Le mie assegnazioni</h2>
+                <a href="/my" class="text-sm text-brand-600 hover:underline">Vedi tutte</a>
+            </div>
+            <div class="p-4">
+                {% if my_active %}
+                <ul class="space-y-3">
+                    {% for a in my_active %}
+                    <li class="p-3 bg-gray-50 rounded-lg">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-medium text-gray-900">{{ a.targa }}</p>
+                                <p class="text-sm text-gray-500">{{ a.marca }} {{ a.modello }}</p>
+                                <p class="text-xs text-gray-400 mt-1">{{ a.data_inizio[:16] if a.data_inizio else '' }}</p>
+                            </div>
+                            <span class="px-2 py-0.5 text-xs font-medium rounded-full status-{{ a.status }}">
+                                {{ a.status | replace('_', ' ') | title }}
+                            </span>
+                        </div>
+                        <a href="/assignments/{{ a.id }}" class="mt-2 inline-block text-sm text-brand-600 hover:underline">Dettagli →</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-gray-500 text-sm text-center py-6">Nessuna assegnazione attiva</p>
+                <a href="/assignments/new" class="block text-center text-brand-600 hover:underline text-sm">+ Prenota un furgone</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Stato flotta -->
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-xl shadow-sm border">
+            <div class="px-5 py-4 border-b flex items-center justify-between">
+                <h2 class="font-semibold text-gray-900"><i class="fas fa-shuttle-van text-brand-600 mr-2"></i>Stato flotta</h2>
+                <a href="/vans" class="text-sm text-brand-600 hover:underline">Gestisci furgoni</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 text-gray-600">
+                        <tr>
+                            <th class="px-4 py-3 text-left font-medium">Targa</th>
+                            <th class="px-4 py-3 text-left font-medium">Veicolo</th>
+                            <th class="px-4 py-3 text-left font-medium">Km</th>
+                            <th class="px-4 py-3 text-left font-medium">Stato</th>
+                            <th class="px-4 py-3 text-left font-medium">Autista</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        {% for v in all_vans %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3">
+                                <a href="/vans/{{ v.id }}" class="font-mono font-semibold text-brand-700 hover:underline">{{ v.targa }}</a>
+                            </td>
+                            <td class="px-4 py-3 text-gray-700">{{ v.marca }} {{ v.modello }}</td>
+                            <td class="px-4 py-3 text-gray-600">{{ v.km_attuali|fmt_int }}</td>
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-0.5 text-xs font-medium rounded-full status-{{ v.status }}">
+                                    {{ v.status | replace('_', ' ') | title }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 text-gray-600">{{ v.current_driver or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent assignments -->
+<div class="mt-6 bg-white rounded-xl shadow-sm border">
+    <div class="px-5 py-4 border-b flex items-center justify-between">
+        <h2 class="font-semibold text-gray-900"><i class="fas fa-history text-brand-600 mr-2"></i>Assegnazioni recenti</h2>
+        <a href="/assignments" class="text-sm text-brand-600 hover:underline">Vedi tutte</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-gray-600">
+                <tr>
+                    <th class="px-4 py-3 text-left font-medium">Furgone</th>
+                    <th class="px-4 py-3 text-left font-medium">Autista</th>
+                    <th class="px-4 py-3 text-left font-medium">Inizio</th>
+                    <th class="px-4 py-3 text-left font-medium">Scopo</th>
+                    <th class="px-4 py-3 text-left font-medium">Stato</th>
+                    <th class="px-4 py-3 text-left font-medium"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for a in recent_assignments %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 font-mono font-medium">{{ a.targa }}</td>
+                    <td class="px-4 py-3">{{ a.full_name }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ a.data_inizio[:16] if a.data_inizio else '—' }}</td>
+                    <td class="px-4 py-3 text-gray-600 max-w-xs truncate">{{ a.scopo or '—' }}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-0.5 text-xs font-medium rounded-full status-{{ a.status }}">
+                            {{ a.status | replace('_', ' ') | title }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <a href="/assignments/{{ a.id }}" class="text-brand-600 hover:underline">Dettagli</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">Nessuna assegnazione recente</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Quick actions -->
+<div class="mt-6 flex flex-wrap gap-3">
+    <a href="/assignments/new" class="inline-flex items-center px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-medium transition">
+        <i class="fas fa-plus mr-2"></i> Nuova assegnazione
+    </a>
+    <a href="/fuel/new" class="inline-flex items-center px-4 py-2 bg-white border hover:bg-gray-50 text-gray-700 rounded-lg text-sm font-medium transition">
+        <i class="fas fa-gas-pump mr-2"></i> Registra rifornimento
+    </a>
+    {% if user.role == 'admin' %}
+    <a href="/vans/new" class="inline-flex items-center px-4 py-2 bg-white border hover:bg-gray-50 text-gray-700 rounded-lg text-sm font-medium transition">
+        <i class="fas fa-truck mr-2"></i> Aggiungi furgone
+    </a>
+    <a href="/users/new" class="inline-flex items-center px-4 py-2 bg-white border hover:bg-gray-50 text-gray-700 rounded-lg text-sm font-medium transition">
+        <i class="fas fa-user-plus mr-2"></i> Nuovo utente
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

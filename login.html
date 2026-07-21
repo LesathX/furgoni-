@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Assegnazioni - FurgoniPro{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Assegnazioni</h1>
+        <p class="text-gray-600 mt-1">Prenotazioni e utilizzi dei furgoni</p>
+    </div>
+    <a href="/assignments/new" class="inline-flex items-center px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-medium">
+        <i class="fas fa-plus mr-2"></i> Nuova assegnazione
+    </a>
+</div>
+
+<div class="flex flex-wrap gap-2 mb-6">
+    <a href="/assignments" class="px-3 py-1.5 rounded-full text-sm font-medium {% if not status_filter %}bg-brand-600 text-white{% else %}bg-white border text-gray-700 hover:bg-gray-50{% endif %}">Tutte</a>
+    <a href="/assignments?status=prenotato" class="px-3 py-1.5 rounded-full text-sm font-medium {% if status_filter == 'prenotato' %}bg-purple-600 text-white{% else %}bg-white border text-gray-700 hover:bg-gray-50{% endif %}">Prenotate</a>
+    <a href="/assignments?status=attivo" class="px-3 py-1.5 rounded-full text-sm font-medium {% if status_filter == 'attivo' %}bg-blue-600 text-white{% else %}bg-white border text-gray-700 hover:bg-gray-50{% endif %}">Attive</a>
+    <a href="/assignments?status=completato" class="px-3 py-1.5 rounded-full text-sm font-medium {% if status_filter == 'completato' %}bg-green-600 text-white{% else %}bg-white border text-gray-700 hover:bg-gray-50{% endif %}">Completate</a>
+    <a href="/assignments?status=cancellato" class="px-3 py-1.5 rounded-full text-sm font-medium {% if status_filter == 'cancellato' %}bg-gray-600 text-white{% else %}bg-white border text-gray-700 hover:bg-gray-50{% endif %}">Cancellate</a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-gray-600">
+                <tr>
+                    <th class="px-4 py-3 text-left font-medium">ID</th>
+                    <th class="px-4 py-3 text-left font-medium">Furgone</th>
+                    <th class="px-4 py-3 text-left font-medium">Autista</th>
+                    <th class="px-4 py-3 text-left font-medium">Inizio</th>
+                    <th class="px-4 py-3 text-left font-medium">Fine</th>
+                    <th class="px-4 py-3 text-left font-medium">Scopo / Destinazione</th>
+                    <th class="px-4 py-3 text-left font-medium">Stato</th>
+                    <th class="px-4 py-3 text-left font-medium"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for a in assignments %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-gray-500">#{{ a.id }}</td>
+                    <td class="px-4 py-3">
+                        <span class="font-mono font-semibold">{{ a.targa }}</span>
+                        <span class="text-gray-500 text-xs block">{{ a.marca }} {{ a.modello }}</span>
+                    </td>
+                    <td class="px-4 py-3">{{ a.driver_name }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ a.data_inizio[:16] if a.data_inizio else '—' }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ a.data_fine[:16] if a.data_fine else '—' }}</td>
+                    <td class="px-4 py-3 text-gray-600 max-w-xs">
+                        <span class="block truncate">{{ a.scopo or '—' }}</span>
+                        {% if a.destinazione %}<span class="text-xs text-gray-400">→ {{ a.destinazione }}</span>{% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-0.5 text-xs font-medium rounded-full status-{{ a.status }}">
+                            {{ a.status | replace('_', ' ') | title }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <a href="/assignments/{{ a.id }}" class="text-brand-600 hover:underline font-medium">Apri</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="px-4 py-12 text-center text-gray-500">
+                        <i class="fas fa-calendar-times text-3xl mb-2 text-gray-300"></i>
+                        <p>Nessuna assegnazione trovata</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

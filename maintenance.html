@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>{% block title %}Furgoni Aziendali{% endblock %}</title>
+    
+    <!-- PWA / App -->
+    <meta name="theme-color" content="#1e40af">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FurgoniPro">
+    <meta name="application-name" content="FurgoniPro">
+    <meta name="description" content="Gestione flotta furgoni aziendali">
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/static/icons/icon-512.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .status-disponibile { background-color: #dcfce7; color: #166534; }
+        .status-in_uso { background-color: #dbeafe; color: #1e40af; }
+        .status-manutenzione { background-color: #fef9c3; color: #854d0e; }
+        .status-fuori_servizio { background-color: #fee2e2; color: #991b1b; }
+        .status-prenotato { background-color: #f3e8ff; color: #6b21a8; }
+        .status-attivo { background-color: #dbeafe; color: #1e40af; }
+        .status-completato { background-color: #dcfce7; color: #166534; }
+        .status-cancellato { background-color: #f3f4f6; color: #374151; }
+        /* Safe area per iPhone notch */
+        body { padding-top: env(safe-area-inset-top); }
+        nav { padding-top: env(safe-area-inset-top); }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-gray-50 min-h-screen">
+    {% if user %}
+    <!-- Navbar -->
+    <nav class="bg-brand-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <a href="/dashboard" class="flex items-center space-x-2 font-bold text-xl">
+                        <i class="fas fa-truck text-brand-300"></i>
+                        <span>Furgoni<span class="text-brand-300">Pro</span></span>
+                    </a>
+                    <div class="hidden md:flex space-x-1 ml-8">
+                        <a href="/dashboard" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-brand-700 {% if request_path == '/dashboard' %}bg-brand-700{% endif %}">
+                            <i class="fas fa-home mr-1"></i> Dashboard
+                        </a>
+                        <a href="/vans" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-brand-700">
+                            <i class="fas fa-shuttle-van mr-1"></i> Furgoni
+                        </a>
+                        <a href="/assignments" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-brand-700">
+                            <i class="fas fa-calendar-check mr-1"></i> Assegnazioni
+                        </a>
+                        <a href="/my" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-brand-700">
+                            <i class="fas fa-user-clock mr-1"></i> Le mie
+                        </a>
+                        <a href="/maintenance" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-brand-700">
+                            <i class="fas fa-wrench mr-1"></i> Manutenzioni
+                        </a>
+                        <a href="/fuel" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-brand-700">
+                            <i class="fas fa-gas-pump mr-1"></i> Carburante
+                        </a>
+                        <a href="/reports" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-brand-700">
+                            <i class="fas fa-chart-bar mr-1"></i> Report
+                        </a>
+                        {% if user.role == 'admin' %}
+                        <a href="/users" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-brand-700">
+                            <i class="fas fa-users mr-1"></i> Utenti
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-brand-200 hidden sm:block">
+                        <i class="fas fa-user-circle mr-1"></i>
+                        {{ user.full_name }}
+                        {% if user.role == 'admin' %}
+                        <span class="ml-1 px-1.5 py-0.5 text-xs bg-brand-600 rounded">Admin</span>
+                        {% endif %}
+                    </span>
+                    <a href="/logout" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-500 rounded-md text-sm font-medium transition">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Esci
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div class="md:hidden border-t border-brand-700 px-2 pt-2 pb-3 space-y-1">
+            <a href="/dashboard" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-brand-700">Dashboard</a>
+            <a href="/vans" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-brand-700">Furgoni</a>
+            <a href="/assignments" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-brand-700">Assegnazioni</a>
+            <a href="/my" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-brand-700">Le mie</a>
+            <a href="/maintenance" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-brand-700">Manutenzioni</a>
+            <a href="/fuel" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-brand-700">Carburante</a>
+            <a href="/reports" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-brand-700">Report</a>
+            {% if user.role == 'admin' %}
+            <a href="/users" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-brand-700">Utenti</a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    
+    {% if user %}
+    <!-- Bottom Navigation (mobile app style) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40" style="padding-bottom: env(safe-area-inset-bottom);">
+        <div class="flex justify-around items-center h-16">
+            <a href="/dashboard" class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-brand-600 active:text-brand-700">
+                <i class="fas fa-home text-lg"></i>
+                <span class="text-[10px] mt-0.5">Home</span>
+            </a>
+            <a href="/vans" class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-brand-600">
+                <i class="fas fa-truck text-lg"></i>
+                <span class="text-[10px] mt-0.5">Furgoni</span>
+            </a>
+            <a href="/assignments/new" class="flex flex-col items-center justify-center w-full h-full -mt-5">
+                <div class="w-14 h-14 bg-brand-600 rounded-full flex items-center justify-center shadow-lg text-white">
+                    <i class="fas fa-plus text-xl"></i>
+                </div>
+            </a>
+            <a href="/my" class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-brand-600">
+                <i class="fas fa-user-clock text-lg"></i>
+                <span class="text-[10px] mt-0.5">Le mie</span>
+            </a>
+            <a href="/reports" class="flex flex-col items-center justify-center w-full h-full text-gray-500 hover:text-brand-600">
+                <i class="fas fa-chart-bar text-lg"></i>
+                <span class="text-[10px] mt-0.5">Report</span>
+            </a>
+        </div>
+    </nav>
+    <!-- Spacer per bottom nav -->
+    <div class="md:hidden h-20"></div>
+    {% endif %}
+
+    <footer class="bg-white border-t mt-12 py-6 mb-16 md:mb-0">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-500 text-sm">
+            &copy; {{ now().year }} FurgoniPro &mdash; Piattaforma di gestione furgoni aziendali
+        </div>
+    </footer>
+
+    <!-- Banner Installa App -->
+    <div id="install-banner" class="fixed bottom-0 left-0 right-0 bg-brand-800 text-white p-4 shadow-2xl z-50 hidden" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <img src="/static/icons/icon-192.png" alt="App" class="w-12 h-12 rounded-xl">
+                <div>
+                    <p class="font-semibold text-sm">Installa FurgoniPro</p>
+                    <p class="text-xs text-brand-200">Aggiungi alla home per usarla come app</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button id="install-dismiss" class="px-3 py-1.5 text-sm text-brand-200 hover:text-white">No</button>
+                <button id="install-btn" class="px-4 py-1.5 bg-white text-brand-800 rounded-lg text-sm font-semibold">Installa</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ===== Service Worker (PWA) =====
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/static/js/sw.js')
+                .then(reg => console.log('SW registrato'))
+                .catch(err => console.log('SW errore:', err));
+        });
+    }
+
+    // ===== Install Prompt =====
+    let deferredPrompt;
+    const banner = document.getElementById('install-banner');
+    const installBtn = document.getElementById('install-btn');
+    const dismissBtn = document.getElementById('install-dismiss');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        // Mostra banner solo se non già installata e non dismissato
+        if (!localStorage.getItem('install-dismissed') && !window.matchMedia('(display-mode: standalone)').matches) {
+            banner.classList.remove('hidden');
+        }
+    });
+
+    if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            banner.classList.add('hidden');
+        });
+    }
+
+    if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+            banner.classList.add('hidden');
+            localStorage.setItem('install-dismissed', '1');
+        });
+    }
+
+    // Nascondi se già in modalità app
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+        if (banner) banner.classList.add('hidden');
+    }
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

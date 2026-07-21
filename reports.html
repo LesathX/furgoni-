@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Carburante - FurgoniPro{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Registro Carburante</h1>
+        <p class="text-gray-600 mt-1">Rifornimenti della flotta</p>
+    </div>
+    <a href="/fuel/new" class="inline-flex items-center px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-medium">
+        <i class="fas fa-plus mr-2"></i> Nuovo rifornimento
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-gray-600">
+                <tr>
+                    <th class="px-4 py-3 text-left font-medium">Data</th>
+                    <th class="px-4 py-3 text-left font-medium">Furgone</th>
+                    <th class="px-4 py-3 text-left font-medium">Litri</th>
+                    <th class="px-4 py-3 text-left font-medium">Costo</th>
+                    <th class="px-4 py-3 text-left font-medium">Km</th>
+                    <th class="px-4 py-3 text-left font-medium">Tipo</th>
+                    <th class="px-4 py-3 text-left font-medium">Registrato da</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for f in items %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-gray-600">{{ f.data }}</td>
+                    <td class="px-4 py-3">
+                        <a href="/vans/{{ f.van_id }}" class="font-mono font-semibold text-brand-700 hover:underline">{{ f.targa }}</a>
+                    </td>
+                    <td class="px-4 py-3 font-medium">{{ f.litri }} L</td>
+                    <td class="px-4 py-3">€ {{ (f.costo or 0)|fmt_money }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ f.km or '—' }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ f.tipo_carburante }}</td>
+                    <td class="px-4 py-3 text-gray-500 text-xs">{{ f.full_name or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-4 py-12 text-center text-gray-500">Nessun rifornimento registrato</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

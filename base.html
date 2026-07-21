@@ -1,0 +1,64 @@
+const CACHE_NAME = 'furgoni-pro-v1';
+const OFFLINE_URLS = [
+  '/',
+  '/login',
+  '/dashboard',
+  '/static/manifest.json',
+  '/static/icons/icon-192.png',
+  '/static/icons/icon-512.png',
+  '/static/icons/apple-touch-icon.png'
+];
+
+// Install
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(OFFLINE_URLS).catch(() => {});
+    })
+  );
+  self.skipWaiting();
+});
+
+// Activate - pulisci cache vecchie
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+      );
+    })
+  );
+  self.clients.claim();
+});
+
+// Fetch - network first, fallback cache
+self.addEventListener('fetch', (event) => {
+  // Solo GET
+  if (event.request.method !== 'GET') return;
+  
+  // Non cacheare API o form
+  const url = new URL(event.request.url);
+  if (url.pathname.startsWith('/api/') || 
+      url.pathname.includes('/login') && event.request.method === 'POST') {
+    return;
+  }
+
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        // Clona e salva in cache se ok
+        if (response.status === 200 && url.origin === self.location.origin) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, clone);
+          });
+        }
+        return response;
+      })
+      .catch(() => {
+        return caches.match(event.request).then((cached) => {
+          return cached || caches.match('/login');
+        });
+      })
+  );
+});

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Manutenzioni - FurgoniPro{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Manutenzioni</h1>
+        <p class="text-gray-600 mt-1">Registro interventi sulla flotta</p>
+    </div>
+    <a href="/maintenance/new" class="inline-flex items-center px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-medium">
+        <i class="fas fa-plus mr-2"></i> Nuovo intervento
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50 text-gray-600">
+                <tr>
+                    <th class="px-4 py-3 text-left font-medium">Data</th>
+                    <th class="px-4 py-3 text-left font-medium">Furgone</th>
+                    <th class="px-4 py-3 text-left font-medium">Tipo</th>
+                    <th class="px-4 py-3 text-left font-medium">Descrizione</th>
+                    <th class="px-4 py-3 text-left font-medium">Costo</th>
+                    <th class="px-4 py-3 text-left font-medium">Km</th>
+                    <th class="px-4 py-3 text-left font-medium">Registrato da</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y">
+                {% for m in items %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-3 text-gray-600">{{ m.data }}</td>
+                    <td class="px-4 py-3">
+                        <a href="/vans/{{ m.van_id }}" class="font-mono font-semibold text-brand-700 hover:underline">{{ m.targa }}</a>
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">{{ m.tipo }}</span>
+                    </td>
+                    <td class="px-4 py-3 text-gray-700 max-w-xs">{{ m.descrizione }}</td>
+                    <td class="px-4 py-3 font-medium">€ {{ (m.costo or 0)|fmt_money }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ m.km or '—' }}</td>
+                    <td class="px-4 py-3 text-gray-500 text-xs">{{ m.created_by_name or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-4 py-12 text-center text-gray-500">Nessun intervento registrato</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

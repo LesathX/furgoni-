@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Nuova assegnazione - FurgoniPro{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-6">
+        <a href="/assignments" class="text-brand-600 hover:underline text-sm"><i class="fas fa-arrow-left mr-1"></i> Torna alle assegnazioni</a>
+        <h1 class="text-2xl font-bold text-gray-900 mt-2">Nuova assegnazione</h1>
+    </div>
+
+    {% if error %}
+    <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
+        <i class="fas fa-exclamation-circle mr-1"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/assignments/new" class="bg-white rounded-xl shadow-sm border p-6 space-y-5">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Furgone *</label>
+            <select name="van_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+                <option value="">Seleziona furgone...</option>
+                {% for v in vans %}
+                <option value="{{ v.id }}" {% if assignment and assignment.van_id|string == v.id|string %}selected{% endif %}>
+                    {{ v.targa }} — {{ v.marca }} {{ v.modello }} ({{ v.status }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {% if user.role == 'admin' %}
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Assegna a</label>
+            <select name="user_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+                <option value="{{ user.id }}">{{ user.full_name }} (me stesso)</option>
+                {% for u in users_list %}
+                {% if u.id != user.id %}
+                <option value="{{ u.id }}" {% if assignment and assignment.user_id|string == u.id|string %}selected{% endif %}>
+                    {{ u.full_name }} ({{ u.email }})
+                </option>
+                {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Data/ora inizio *</label>
+                <input type="datetime-local" name="data_inizio" required
+                       value="{{ assignment.data_inizio if assignment and assignment.data_inizio else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Data/ora fine prevista</label>
+                <input type="datetime-local" name="data_fine"
+                       value="{{ assignment.data_fine if assignment and assignment.data_fine else '' }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none">
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Km partenza</label>
+            <input type="number" name="km_partenza" min="0"
+                   value="{{ assignment.km_partenza if assignment and assignment.km_partenza else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none"
+                   placeholder="Lascia vuoto per usare km attuali del furgone">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Scopo</label>
+            <input type="text" name="scopo" value="{{ assignment.scopo if assignment and assignment.scopo else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none"
+                   placeholder="es. Consegna merce, Trasporto personale...">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Destinazione</label>
+            <input type="text" name="destinazione" value="{{ assignment.destinazione if assignment and assignment.destinazione else '' }}"
+                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none"
+                   placeholder="es. Milano, Cliente XYZ...">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Note</label>
+            <textarea name="note" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 outline-none"
+                      placeholder="Note aggiuntive...">{{ assignment.note if assignment and assignment.note else '' }}</textarea>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+            <button type="submit" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition">
+                <i class="fas fa-calendar-plus mr-2"></i> Crea assegnazione
+            </button>
+            <a href="/assignments" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition">
+                Annulla
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
